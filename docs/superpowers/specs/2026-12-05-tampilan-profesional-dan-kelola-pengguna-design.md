@@ -1,6 +1,6 @@
 # Desain: Tampilan profesional (desktop) + kelola pengguna oleh admin
 
-Tanggal: 2026-12-05 · Repo: `rafli-mus/sampah-kampus`
+Tanggal: 2026-12-05 · Repo: `raflimusthofa/sampah-kampus`
 
 ## Tujuan dan alasan
 
