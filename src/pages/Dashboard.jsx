@@ -27,10 +27,13 @@ const WARNA_KATEGORI = {
 const STATUS = { baik: '#0aac23', perhatian: '#fbb315', serius: '#f18a59', kritis: '#dc3c3d' };
 const WARNA_KONDISI = { baik: STATUS.baik, bocor: STATUS.serius, rusak: STATUS.kritis, hilang: '#6b6b6b' };
 
+// Tanggal YYYY-MM-DD menurut jam perangkat (toISOString memakai UTC dan menggeser hari di WIB).
+const tglLokal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 function senin(tanggal) {
   const d = new Date(tanggal + 'T00:00:00');
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
+  return tglLokal(d);
 }
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const fmtTgl = (s) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
@@ -223,7 +226,7 @@ function hitung(d, rentangMinggu) {
   const rataJam = durasi.length ? Math.round(durasi.reduce((a, b) => a + b, 0) / durasi.length) : null;
 
   // Timbulan
-  const batas = senin(new Date(Date.now() - (rentangMinggu - 1) * 7 * 86400000).toISOString().slice(0, 10));
+  const batas = senin(tglLokal(new Date(Date.now() - (rentangMinggu - 1) * 7 * 86400000)));
   const tb = d.timbulan.filter((t) => t.tanggal >= batas);
   const perMinggu = {}, perKategori = {}, perLokasi = {};
   tb.forEach((t) => {
@@ -234,9 +237,9 @@ function hitung(d, rentangMinggu) {
     perLokasi[t.lokasi_id] = (perLokasi[t.lokasi_id] || 0) + kg;
   });
   const minggu = [];
-  for (let m = batas; m <= senin(new Date().toISOString().slice(0, 10));) {
+  for (let m = batas; m <= senin(tglLokal(new Date()));) {
     minggu.push(m);
-    const x = new Date(m + 'T00:00:00'); x.setDate(x.getDate() + 7); m = x.toISOString().slice(0, 10);
+    const x = new Date(m + 'T00:00:00'); x.setDate(x.getDate() + 7); m = tglLokal(x);
   }
   const kategoriAda = Object.keys(WARNA_KATEGORI).filter((k) => perKategori[k]);
   const totalKg = Object.values(perKategori).reduce((a, b) => a + b, 0);
